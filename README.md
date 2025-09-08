@@ -121,18 +121,6 @@ curl http://localhost:8080/health
    # Download and install from official websites
    ```
 
-2. **Start Database Services:**
-
-   ```bash
-   # Start PostgreSQL
-   sudo service postgresql start
-   # Or on macOS: brew services start postgresql
-
-   # Start Redis
-   sudo service redis-server start
-   # Or on macOS: brew services start redis
-   ```
-
 3. **Setup PostgreSQL Database:**
 
    ```bash
