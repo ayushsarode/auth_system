@@ -20,11 +20,11 @@ curl http://localhost:8080/health
 
 ## Features
 
-- User registration with email verification ✅ **Email pre-configured**
+- User registration with email verification
 - Login with JWT (access + refresh tokens)
 - Token refresh mechanism
 - Logout (token revocation)
-- Password reset flow ✅ **Email pre-configured**
+- Password reset flow
 - Rate limiting for login attempts
 - Account lockout after repeated failed logins
 - Secure password storage with bcrypt
