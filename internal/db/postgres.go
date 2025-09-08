@@ -12,8 +12,7 @@ import (
 var db *sql.DB
 
 func InitDB() (*sql.DB, error) {
-	
-	
+
 	if os.Getenv("DB_HOST") == "" {
 		_ = godotenv.Load()
 	}
@@ -25,10 +24,20 @@ func InitDB() (*sql.DB, error) {
 	dbPort := os.Getenv("DB_PORT")
 	dbSSLMode := os.Getenv("DB_SSLMODE")
 
-	connStr := fmt.Sprintf(
-		"user=%s password=%s dbname=%s host=%s port=%s sslmode=%s",
-		dbUser, dbPassword, dbName, dbHost, dbPort, dbSSLMode,
-	)
+	var connStr string
+	if dbPort == "" || dbHost[0] == '/' {
+		// Unix socket connection (Cloud SQL)
+		connStr = fmt.Sprintf(
+			"user=%s password=%s dbname=%s host=%s sslmode=%s",
+			dbUser, dbPassword, dbName, dbHost, dbSSLMode,
+		)
+	} else {
+		// TCP connection (local development)
+		connStr = fmt.Sprintf(
+			"user=%s password=%s dbname=%s host=%s port=%s sslmode=%s",
+			dbUser, dbPassword, dbName, dbHost, dbPort, dbSSLMode,
+		)
+	}
 
 	database, err := sql.Open("postgres", connStr)
 	if err != nil {

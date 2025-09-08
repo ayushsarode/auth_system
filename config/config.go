@@ -211,7 +211,10 @@ func LoadConfig() *Config {
 func (c *Config) InitializeDatabase() (*sql.DB, error) {
 	// Set environment variables for database connection
 	os.Setenv("DB_HOST", c.Database.Host)
-	os.Setenv("DB_PORT", c.Database.Port)
+	// Only set DB_PORT for TCP connections, not Unix sockets
+	if c.Database.Host[0] != '/' && c.Database.Port != "" {
+		os.Setenv("DB_PORT", c.Database.Port)
+	}
 	os.Setenv("DB_USER", c.Database.User)
 	os.Setenv("DB_PASSWORD", c.Database.Password)
 	os.Setenv("DB_NAME", c.Database.DBName)

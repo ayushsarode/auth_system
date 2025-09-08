@@ -2,7 +2,7 @@
 
 A secure authentication system built with Go (Gin), PostgreSQL, Redis, and JWT.
 
-## 🚀 Quick Start for Reviewers
+## 🚀 Quick Start
 
 ```bash
 # 1. Copy environment template
@@ -18,14 +18,13 @@ docker-compose up -d
 curl http://localhost:8080/health
 ```
 
-
 ## Features
 
-- User registration with email verification
+- User registration with email verification ✅ **Email pre-configured**
 - Login with JWT (access + refresh tokens)
 - Token refresh mechanism
 - Logout (token revocation)
-- Password reset flow
+- Password reset flow ✅ **Email pre-configured**
 - Rate limiting for login attempts
 - Account lockout after repeated failed logins
 - Secure password storage with bcrypt
@@ -105,38 +104,41 @@ curl http://localhost:8080/health
 #### Option 2: Local Development (Without Docker)
 
 1. **Install Prerequisites:**
+
    ```bash
-   # Install Go 
+   # Install Go
    # Install PostgreSQL
    # Install Redis
-   
+
    # On macOS with Homebrew:
    brew install go postgresql redis
-   
+
    # On Ubuntu/Debian:
    sudo apt update
    sudo apt install golang-go postgresql postgresql-contrib redis-server
-   
+
    # On Windows:
    # Download and install from official websites
    ```
 
 2. **Start Database Services:**
+
    ```bash
    # Start PostgreSQL
    sudo service postgresql start
    # Or on macOS: brew services start postgresql
-   
+
    # Start Redis
    sudo service redis-server start
    # Or on macOS: brew services start redis
    ```
 
 3. **Setup PostgreSQL Database:**
+
    ```bash
    # Connect to PostgreSQL as superuser
    sudo -u postgres psql
-   
+
    # Create database and user
    CREATE DATABASE auth_system;
    CREATE USER auth_user WITH ENCRYPTED PASSWORD 'your_password';
@@ -145,66 +147,68 @@ curl http://localhost:8080/health
    ```
 
 4. **Clone and Configure:**
+
    ```bash
    git clone https://github.com/ayushsarode/auth_system.git
    cd auth_system
-   
+
    # Copy environment template
    cp .env.template .env
    ```
 
 5. **Edit .env file for local development:**
+
    ```bash
    # Server Configuration
    PORT=8080
    GIN_MODE=debug
-   
+
    # Database Configuration
    DB_HOST=localhost
    DB_PORT=5432
    DB_USER=auth_user
    DB_PASSWORD=your_password
    DB_NAME=auth_system
-   
+
    # Redis Configuration
    REDIS_HOST=localhost
    REDIS_PORT=6379
    REDIS_PASSWORD=
-   
+
    # JWT Configuration
    JWT_SECRET=your-very-secure-jwt-secret-key-here
-   
-   # SMTP Configuration (optional for development)
-   SMTP_HOST=smtp.gmail.com
-   SMTP_PORT=587
-   SMTP_USERNAME=your-email@gmail.com
-   SMTP_PASSWORD=your-app-password
+
+   # SMTP is pre-configured - no setup needed!
+   # Email functionality works out of the box
    ```
 
 6. **Install Go Dependencies:**
+
    ```bash
    go mod download
    ```
 
 7. **Run Database Migrations:**
+
    ```bash
    # Migrations will run automatically when starting the app
    # Or run manually if needed
    ```
 
 8. **Start the Application:**
+
    ```bash
    go run main.go
    ```
 
 9. **Verify Setup:**
+
    ```bash
    # Test health endpoint
    curl http://localhost:8080/health
-   
+
    # Should return: {"status":"ok","timestamp":"..."}
    ```
-
 
 ### API Usage Examples
 
