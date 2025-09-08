@@ -10,16 +10,16 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// UserService provides type-safe database operations for users
+
 type UserService struct {
 	queries *Queries
 	db      *sql.DB
 	pool    *pgxpool.Pool
 }
 
-// NewUserService creates a new user service with sqlc queries
+
 func NewUserService(db *sql.DB, dsn string) (*UserService, error) {
-	// Create pgx pool for sqlc
+	
 	pool, err := pgxpool.New(context.Background(), dsn)
 	if err != nil {
 		return nil, err
@@ -32,12 +32,12 @@ func NewUserService(db *sql.DB, dsn string) (*UserService, error) {
 	}, nil
 }
 
-// Close closes the pgx pool
+
 func (s *UserService) Close() {
 	s.pool.Close()
 }
 
-// Helper function to convert time.Time to pgtype.Timestamp
+
 func timeToPgTimestamp(t time.Time) pgtype.Timestamp {
 	return pgtype.Timestamp{
 		Time:  t,
@@ -45,7 +45,7 @@ func timeToPgTimestamp(t time.Time) pgtype.Timestamp {
 	}
 }
 
-// Helper function to convert pgtype.Timestamp to time.Time
+
 func pgTimestampToTime(ts pgtype.Timestamp) time.Time {
 	if ts.Valid {
 		return ts.Time
@@ -53,7 +53,7 @@ func pgTimestampToTime(ts pgtype.Timestamp) time.Time {
 	return time.Time{}
 }
 
-// Helper function to convert string to pgtype.Text
+
 func stringToPgText(s string) pgtype.Text {
 	return pgtype.Text{
 		String: s,
@@ -61,7 +61,7 @@ func stringToPgText(s string) pgtype.Text {
 	}
 }
 
-// Helper function to convert pgtype.Text to string
+
 func pgTextToString(t pgtype.Text) string {
 	if t.Valid {
 		return t.String
@@ -69,7 +69,7 @@ func pgTextToString(t pgtype.Text) string {
 	return ""
 }
 
-// Helper function to convert sqlc User to models.User
+
 func (s *UserService) sqlcUserToModel(u User) models.User {
 	return models.User{
 		ID:                uint(u.ID),
@@ -89,7 +89,7 @@ func (s *UserService) sqlcUserToModel(u User) models.User {
 	}
 }
 
-// GetUserByNormalizedEmail gets a user by normalized email
+
 func (s *UserService) GetUserByNormalizedEmail(ctx context.Context, normalizedEmail string) (*models.User, error) {
 	user, err := s.queries.GetUserByNormalizedEmail(ctx, normalizedEmail)
 	if err != nil {
@@ -100,7 +100,7 @@ func (s *UserService) GetUserByNormalizedEmail(ctx context.Context, normalizedEm
 	return &modelUser, nil
 }
 
-// GetUserByID gets a user by ID
+
 func (s *UserService) GetUserByID(ctx context.Context, userID uint) (*models.User, error) {
 	user, err := s.queries.GetUserByID(ctx, int32(userID))
 	if err != nil {
@@ -111,7 +111,7 @@ func (s *UserService) GetUserByID(ctx context.Context, userID uint) (*models.Use
 	return &modelUser, nil
 }
 
-// GetUserBasicByID gets basic user info by ID
+
 func (s *UserService) GetUserBasicByID(ctx context.Context, userID uint) (*models.User, error) {
 	user, err := s.queries.GetUserBasicByID(ctx, int32(userID))
 	if err != nil {
@@ -127,7 +127,7 @@ func (s *UserService) GetUserBasicByID(ctx context.Context, userID uint) (*model
 	}, nil
 }
 
-// CheckEmailExists checks if an email already exists
+
 func (s *UserService) CheckEmailExists(ctx context.Context, normalizedEmail string) (bool, error) {
 	count, err := s.queries.CheckEmailExists(ctx, normalizedEmail)
 	if err != nil {
@@ -136,7 +136,7 @@ func (s *UserService) CheckEmailExists(ctx context.Context, normalizedEmail stri
 	return count > 0, nil
 }
 
-// CreateUser creates a new user
+
 func (s *UserService) CreateUser(ctx context.Context, user *models.User) error {
 	params := CreateUserParams{
 		Email:             user.Email,
@@ -158,17 +158,17 @@ func (s *UserService) CreateUser(ctx context.Context, user *models.User) error {
 	return nil
 }
 
-// UpdateFailedLoginCount increments failed login count
+
 func (s *UserService) UpdateFailedLoginCount(ctx context.Context, userID uint) error {
 	return s.queries.UpdateFailedLoginCount(ctx, int32(userID))
 }
 
-// ResetFailedLoginCount resets failed login count
+
 func (s *UserService) ResetFailedLoginCount(ctx context.Context, userID uint) error {
 	return s.queries.ResetFailedLoginCount(ctx, int32(userID))
 }
 
-// VerifyUserEmail verifies user email with token
+
 func (s *UserService) VerifyUserEmail(ctx context.Context, token string) (uint, string, error) {
 	result, err := s.queries.VerifyUserEmail(ctx, stringToPgText(token))
 	if err != nil {
@@ -177,7 +177,7 @@ func (s *UserService) VerifyUserEmail(ctx context.Context, token string) (uint, 
 	return uint(result.ID), result.Email, nil
 }
 
-// SetPasswordResetToken sets password reset token for user
+
 func (s *UserService) SetPasswordResetToken(ctx context.Context, normalizedEmail, token string, expiry time.Time) (uint, string, error) {
 	params := SetPasswordResetTokenParams{
 		ResetToken:       stringToPgText(token),
@@ -192,7 +192,7 @@ func (s *UserService) SetPasswordResetToken(ctx context.Context, normalizedEmail
 	return uint(result.ID), result.Email, nil
 }
 
-// ResetPassword resets user password with token
+
 func (s *UserService) ResetPassword(ctx context.Context, token, newPasswordHash string) (uint, string, error) {
 	params := ResetPasswordParams{
 		PasswordHash: newPasswordHash,

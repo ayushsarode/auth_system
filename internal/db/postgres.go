@@ -12,8 +12,8 @@ import (
 var db *sql.DB
 
 func InitDB() (*sql.DB, error) {
-	// Load environment variables from .env only if not in Docker
-	// In Docker, environment variables are provided by docker-compose
+	
+	
 	if os.Getenv("DB_HOST") == "" {
 		_ = godotenv.Load()
 	}

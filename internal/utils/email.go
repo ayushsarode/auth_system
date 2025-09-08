@@ -6,7 +6,7 @@ import (
 	"os"
 )
 
-// EmailSender provides functionality to send emails
+
 type EmailSender struct {
 	Host     string
 	Port     string
@@ -15,7 +15,7 @@ type EmailSender struct {
 	From     string
 }
 
-// NewEmailSender creates a new email sender
+
 func NewEmailSender() *EmailSender {
 	return &EmailSender{
 		Host:     os.Getenv("SMTP_HOST"),
@@ -26,7 +26,7 @@ func NewEmailSender() *EmailSender {
 	}
 }
 
-// SendVerificationEmail sends an email verification link
+
 func (s *EmailSender) SendVerificationEmail(toEmail, token string) error {
 	subject := "Verify Your Email Address"
 	baseURL := os.Getenv("APP_URL")
@@ -50,7 +50,7 @@ func (s *EmailSender) SendVerificationEmail(toEmail, token string) error {
 	return s.sendEmail(toEmail, subject, body)
 }
 
-// SendPasswordResetEmail sends a password reset email - Updated 2025-09-07
+
 func (s *EmailSender) SendPasswordResetEmail(toEmail, token string) error {
 	subject := "Password Reset Token"
 
@@ -71,7 +71,7 @@ func (s *EmailSender) SendPasswordResetEmail(toEmail, token string) error {
 	return s.sendEmail(toEmail, subject, body)
 }
 
-// sendEmail handles the actual email sending
+
 func (s *EmailSender) sendEmail(to, subject, htmlBody string) error {
 	addr := fmt.Sprintf("%s:%s", s.Host, s.Port)
 

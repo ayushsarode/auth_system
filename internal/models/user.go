@@ -6,7 +6,7 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-// User represents a user in the system
+
 type User struct {
 	ID                uint      `json:"id" db:"id"`
 	Email             string    `json:"email" db:"email"`
@@ -24,9 +24,9 @@ type User struct {
 	ResetTokenExpiry  time.Time `json:"-" db:"reset_token_expiry"`
 }
 
-// HashPassword generates a bcrypt hash of the password
+
 func (u *User) HashPassword(password string) error {
-	// Use bcrypt cost of 12 as specified in requirements
+	
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), 12)
 	if err != nil {
 		return err
@@ -35,13 +35,13 @@ func (u *User) HashPassword(password string) error {
 	return nil
 }
 
-// CheckPassword compares the provided password with the stored hash
+
 func (u *User) CheckPassword(password string) bool {
 	err := bcrypt.CompareHashAndPassword([]byte(u.Password), []byte(password))
 	return err == nil
 }
 
-// IsAccountLocked checks if the account is locked
+
 func (u *User) IsAccountLocked() bool {
 	return !u.LockedUntil.IsZero() && u.LockedUntil.After(time.Now())
 }

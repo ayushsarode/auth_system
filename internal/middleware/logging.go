@@ -12,7 +12,7 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
-// LoggingMiddleware logs all API requests with security context
+
 func LoggingMiddleware() gin.HandlerFunc {
 	logger := logrus.New()
 	logger.SetFormatter(&logrus.JSONFormatter{
@@ -20,7 +20,7 @@ func LoggingMiddleware() gin.HandlerFunc {
 	})
 
 	return gin.LoggerWithFormatter(func(param gin.LogFormatterParams) string {
-		// Create structured log entry
+		
 		logData := map[string]interface{}{
 			"timestamp":     param.TimeStamp.Format(time.RFC3339),
 			"method":        param.Method,
@@ -32,13 +32,13 @@ func LoggingMiddleware() gin.HandlerFunc {
 			"request_size":  param.Request.ContentLength,
 		}
 
-		// Add security context for auth endpoints
+		
 		if strings.HasPrefix(param.Path, "/auth/") {
 			logData["endpoint_type"] = "authentication"
 			logData["security_sensitive"] = true
 		}
 
-		// Log different levels based on status code
+		
 		if param.StatusCode >= 400 {
 			logData["error"] = true
 			if param.StatusCode >= 500 {
@@ -48,24 +48,24 @@ func LoggingMiddleware() gin.HandlerFunc {
 			}
 		}
 
-		// Convert to JSON and return
+		
 		jsonData, _ := json.Marshal(logData)
 		return string(jsonData) + "\n"
 	})
 }
 
-// SecurityLoggingMiddleware logs suspicious activities
+
 func SecurityLoggingMiddleware() gin.HandlerFunc {
 	return gin.HandlerFunc(func(c *gin.Context) {
 		startTime := time.Now()
 
-		// Check for suspicious patterns before processing
+		
 		checkSuspiciousActivity(c)
 
-		// Continue with the request
+		
 		c.Next()
 
-		// Log after processing
+		
 		duration := time.Since(startTime)
 		logRequestComplete(c, duration)
 	})
@@ -76,7 +76,7 @@ func checkSuspiciousActivity(c *gin.Context) {
 	userAgent := c.GetHeader("User-Agent")
 	path := c.Request.URL.Path
 
-	// Check for common attack patterns
+	
 	suspiciousPatterns := []string{
 		"sql", "union", "select", "drop", "delete", "insert",
 		"script", "javascript", "eval", "alert",
@@ -100,7 +100,7 @@ func checkSuspiciousActivity(c *gin.Context) {
 		}
 	}
 
-	// Check for unusual user agents
+	
 	if userAgent == "" {
 		utils.LogSecurityEvent("MISSING_USER_AGENT", "medium", 0, "", clientIP, map[string]interface{}{
 			"path":   path,
@@ -116,8 +116,8 @@ func checkSuspiciousActivity(c *gin.Context) {
 		})
 	}
 
-	// Check for excessive request size
-	if c.Request.ContentLength > 1024*1024 { // 1MB
+	
+	if c.Request.ContentLength > 1024*1024 { 
 		utils.LogSecurityEvent("LARGE_REQUEST_SIZE", "medium", 0, "", clientIP, map[string]interface{}{
 			"content_length": c.Request.ContentLength,
 			"path":           path,
@@ -127,7 +127,7 @@ func checkSuspiciousActivity(c *gin.Context) {
 }
 
 func logRequestComplete(c *gin.Context, duration time.Duration) {
-	// Log slow requests
+	
 	if duration > 5*time.Second {
 		utils.LogSecurityEvent("SLOW_REQUEST", "low", 0, "", c.ClientIP(), map[string]interface{}{
 			"duration":   duration.String(),
@@ -137,7 +137,7 @@ func logRequestComplete(c *gin.Context, duration time.Duration) {
 		})
 	}
 
-	// Log authentication failures
+	
 	if c.Writer.Status() == 401 && strings.HasPrefix(c.Request.URL.Path, "/auth/") {
 		utils.LogSecurityEvent("AUTHENTICATION_FAILURE", "medium", 0, "", c.ClientIP(), map[string]interface{}{
 			"path":       c.Request.URL.Path,
@@ -148,10 +148,10 @@ func logRequestComplete(c *gin.Context, duration time.Duration) {
 	}
 }
 
-// AuditMiddleware logs sensitive operations for compliance
+
 func AuditMiddleware() gin.HandlerFunc {
 	return gin.HandlerFunc(func(c *gin.Context) {
-		// Capture request body for audit trail (only for sensitive endpoints)
+		
 		var requestBody []byte
 		if shouldAudit(c.Request.URL.Path) {
 			if c.Request.Body != nil {
@@ -160,10 +160,10 @@ func AuditMiddleware() gin.HandlerFunc {
 			}
 		}
 
-		// Process request
+		
 		c.Next()
 
-		// Log audit trail after processing
+		
 		if shouldAudit(c.Request.URL.Path) {
 			logAuditEvent(c, requestBody)
 		}
@@ -187,12 +187,12 @@ func shouldAudit(path string) bool {
 }
 
 func logAuditEvent(c *gin.Context, requestBody []byte) {
-	// Parse request body for audit (remove sensitive fields)
+	
 	var requestData map[string]interface{}
 	if len(requestBody) > 0 {
 		json.Unmarshal(requestBody, &requestData)
 
-		// Remove sensitive fields
+		
 		delete(requestData, "password")
 		delete(requestData, "new_password")
 		delete(requestData, "token")
@@ -209,7 +209,7 @@ func logAuditEvent(c *gin.Context, requestBody []byte) {
 		"timestamp":    time.Now().Format(time.RFC3339),
 	}
 
-	// Log as structured audit event
+	
 	logger := logrus.New()
 	logger.SetFormatter(&logrus.JSONFormatter{})
 	logger.WithFields(logrus.Fields(auditData)).Info("API audit log")

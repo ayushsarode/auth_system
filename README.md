@@ -80,6 +80,8 @@ curl http://localhost:8080/health
 
 ### Development Setup
 
+#### Option 1: Docker Compose (Recommended)
+
 1. Clone the repository:
 
    ```bash
@@ -90,7 +92,7 @@ curl http://localhost:8080/health
 2. Set up environment variables:
 
    ```bash
-   cp .env.example .env
+   cp .env.template .env
    # Edit .env with your configuration
    ```
 
@@ -100,11 +102,109 @@ curl http://localhost:8080/health
    docker-compose up -d
    ```
 
-4. Or run locally:
+#### Option 2: Local Development (Without Docker)
+
+1. **Install Prerequisites:**
    ```bash
-   # Start PostgreSQL and Redis separately
+   # Install Go 
+   # Install PostgreSQL
+   # Install Redis
+   
+   # On macOS with Homebrew:
+   brew install go postgresql redis
+   
+   # On Ubuntu/Debian:
+   sudo apt update
+   sudo apt install golang-go postgresql postgresql-contrib redis-server
+   
+   # On Windows:
+   # Download and install from official websites
+   ```
+
+2. **Start Database Services:**
+   ```bash
+   # Start PostgreSQL
+   sudo service postgresql start
+   # Or on macOS: brew services start postgresql
+   
+   # Start Redis
+   sudo service redis-server start
+   # Or on macOS: brew services start redis
+   ```
+
+3. **Setup PostgreSQL Database:**
+   ```bash
+   # Connect to PostgreSQL as superuser
+   sudo -u postgres psql
+   
+   # Create database and user
+   CREATE DATABASE auth_system;
+   CREATE USER auth_user WITH ENCRYPTED PASSWORD 'your_password';
+   GRANT ALL PRIVILEGES ON DATABASE auth_system TO auth_user;
+   \q
+   ```
+
+4. **Clone and Configure:**
+   ```bash
+   git clone https://github.com/ayushsarode/auth_system.git
+   cd auth_system
+   
+   # Copy environment template
+   cp .env.template .env
+   ```
+
+5. **Edit .env file for local development:**
+   ```bash
+   # Server Configuration
+   PORT=8080
+   GIN_MODE=debug
+   
+   # Database Configuration
+   DB_HOST=localhost
+   DB_PORT=5432
+   DB_USER=auth_user
+   DB_PASSWORD=your_password
+   DB_NAME=auth_system
+   
+   # Redis Configuration
+   REDIS_HOST=localhost
+   REDIS_PORT=6379
+   REDIS_PASSWORD=
+   
+   # JWT Configuration
+   JWT_SECRET=your-very-secure-jwt-secret-key-here
+   
+   # SMTP Configuration (optional for development)
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=587
+   SMTP_USERNAME=your-email@gmail.com
+   SMTP_PASSWORD=your-app-password
+   ```
+
+6. **Install Go Dependencies:**
+   ```bash
+   go mod download
+   ```
+
+7. **Run Database Migrations:**
+   ```bash
+   # Migrations will run automatically when starting the app
+   # Or run manually if needed
+   ```
+
+8. **Start the Application:**
+   ```bash
    go run main.go
    ```
+
+9. **Verify Setup:**
+   ```bash
+   # Test health endpoint
+   curl http://localhost:8080/health
+   
+   # Should return: {"status":"ok","timestamp":"..."}
+   ```
+
 
 ### API Usage Examples
 
