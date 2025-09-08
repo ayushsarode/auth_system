@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: "1.25"
+
+      - name: Download dependencies
+        run: go mod download
+
+      - name: Build application
+        run: go build -o auth-system .
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t auth-system .
+
+      - name: Test Docker image
+        run: |
+          docker run --name test-container -d -p 8080:8080 \
+            -e JWT_SECRET=test-secret \
+            -e GIN_MODE=release \
+            auth-system
+          sleep 10
+          curl -f http://localhost:8080/health || exit 1
+          docker stop test-container
